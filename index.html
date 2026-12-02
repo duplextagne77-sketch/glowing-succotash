@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2a0f4d">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Réveil de Prière</title>
+<style>
+:root{--bg:#1d0a3a;--bg2:#3a1670;--card:rgba(255,255,255,.08);--tx:#f6efe0;--mut:#c9b8e6;--gold:#f5b72e;--org:#ff8a1f;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#1d0a3a}}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--tx);background:linear-gradient(180deg,var(--bg2),var(--bg) 70%) fixed;text-align:center;padding:20px 16px 40px}
+main{max-width:460px;margin:0 auto}
+h1{font-size:1.05rem;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);margin:8px 0 2px}
+.sub{color:var(--mut);font-size:.85rem;margin:0 0 14px}
+.flame{font-size:2.4rem;filter:drop-shadow(0 0 12px var(--org))}
+.clock{font-size:4rem;font-weight:700;font-variant-numeric:tabular-nums;margin:6px 0 0;letter-spacing:.02em}
+.date{color:var(--mut);font-size:.9rem;margin-bottom:14px}
+.card{background:var(--card);border:1px solid rgba(245,183,46,.25);border-radius:16px;padding:14px;margin:12px 0}
+.verse{font-style:italic;line-height:1.5}
+.ref{display:block;color:var(--gold);font-style:normal;font-size:.85rem;margin-top:6px}
+button{font:inherit;cursor:pointer;border:0;border-radius:12px;padding:13px 18px;font-weight:600}
+.main{background:linear-gradient(90deg,var(--gold),var(--org));color:#2a0f4d;width:100%;font-size:1.05rem}
+.ghost{background:transparent;color:var(--tx);border:1px solid var(--mut);width:100%;margin-top:8px}
+.row{display:flex;align-items:center;justify-content:space-between;padding:10px 4px;border-bottom:1px solid rgba(255,255,255,.1)}
+.row:last-child{border:0}
+.row b{font-size:1.4rem;font-variant-numeric:tabular-nums}
+.row small{display:block;color:var(--mut);font-size:.75rem;text-align:left}
+.sw{appearance:none;width:50px;height:28px;border-radius:14px;background:#5a4a78;position:relative;cursor:pointer;transition:.2s}
+.sw:checked{background:var(--gold)}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.2s}
+.sw:checked::after{left:25px}
+.status{font-size:.85rem;color:var(--mut);margin:8px 0}
+.status.on{color:#8be28b}
+.note{font-size:.78rem;color:var(--mut);line-height:1.45}
+a{color:var(--gold)}
+#ring{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;padding:24px;background:radial-gradient(circle at 50% 30%,#6a2bb8,#1d0a3a 75%);z-index:10;padding-top:calc(24px + env(safe-area-inset-top,0px));padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))}
+#ring.show{display:flex;animation:pulse 1.6s infinite}
+@keyframes pulse{50%{box-shadow:inset 0 0 120px rgba(255,138,31,.45)}}
+#ring h2{font-size:1.6rem;margin:8px 0;color:var(--gold)}
+#ring .big{font-size:3.6rem;font-weight:700;font-variant-numeric:tabular-nums}
+#ring .verse{font-size:1.1rem;max-width:420px;margin:14px 0 24px}
+#ring button{max-width:360px}
+</style>
+</head>
+<body>
+<main>
+  <div class="flame">🔥</div>
+  <h1>Rencontre Dynamique de Prière</h1>
+  <p class="sub">Chaque matin · 5h30 – 6h00 · Heure du Cameroun</p>
+
+  <div class="clock" id="clock">--:--:--</div>
+  <div class="date" id="date"></div>
+
+  <div class="card verse" id="verse"></div>
+
+  <button class="main" id="arm">🔔 Activer le réveil</button>
+  <div class="status" id="status">Appuie pour activer le son et la voix.</div>
+
+  <div class="card" id="alarms"></div>
+
+  <button class="ghost" id="test">▶ Tester la sonnerie</button>
+  <button class="ghost" id="install" style="display:none">📲 Installer l’application</button>
+
+  <div class="card note">
+    <b>Important :</b> une application web ne peut sonner que si elle reste ouverte avec l’écran allumé (branche le téléphone, désactive la mise en veille). Pour une sécurité totale, ajoute aussi une alarme dans l’horloge de ton téléphone.<br><br>
+    Installation : menu du navigateur → « Ajouter à l’écran d’accueil ».
+  </div>
+  <p class="note"><a href="https://chat.whatsapp.com/LVqXA8sGdC5ARtQ0ztzWxl?s=cl&p=a&mlu=2" target="_blank" rel="noopener">Rejoindre le groupe WhatsApp de prière</a></p>
+</main>
+
+<div id="ring">
+  <div class="flame">🔥</div>
+  <div class="big" id="rtime">--:--</div>
+  <h2>C’est l’heure de la prière !</h2>
+  <div style="font-size:1.1rem">Rencontre dynamique de prière,<br><b>lève-toi et prie</b></div>
+  <div class="verse" id="rverse"></div>
+  <button class="main" id="stop">🙏 Je me lève, j’arrête</button>
+  <button class="ghost" id="snooze">⏰ Rappel dans 5 minutes</button>
+</div>
+
+<script>
+var TZ="Africa/Douala";
+var VERSES=[
+["Levez-vous, bénissez l’Éternel, vous tous, serviteurs de l’Éternel…","Psaumes 134:1"],
+["Le matin, ô Éternel, tu entends ma voix ; le matin, je me tourne vers toi, et j’attends.","Psaumes 5:4"],
+["Dès le matin, je t’implore ; ma prière s’élève vers toi.","Psaumes 88:14"],
+["Cherchez l’Éternel pendant qu’il se trouve ; invoquez-le, tandis qu’il est près.","Ésaïe 55:6"],
+["Veillez et priez, afin que vous ne tombiez pas dans la tentation.","Matthieu 26:41"],
+["Le matin, bien avant le jour, Jésus se leva, sortit, et alla dans un lieu désert, où il pria.","Marc 1:35"],
+["Persévérez dans la prière, veillez-y avec actions de grâces.","Colossiens 4:2"],
+["Priez sans cesse.","1 Thessaloniciens 5:17"],
+["Approchons-nous donc avec assurance du trône de la grâce, afin d’obtenir miséricorde.","Hébreux 4:16"],
+["Invoque-moi, et je te répondrai ; je t’annoncerai de grandes choses.","Jérémie 33:3"],
+["Ses bontés se renouvellent chaque matin. Oh ! que ta fidélité est grande !","Lamentations 3:23"]
+];
+var $=function(i){return document.getElementById(i)};
+var store={get:function(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set:function(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+var alarms=store.get("alarms",[{t:"05:00",on:true,l:"Premier appel"},{t:"05:25",on:true,l:"Préparation"},{t:"05:30",on:true,l:"Début de la rencontre"}]);
+var armed=store.get("armed",false);
+var fired={},ringing=false,ringTimer=null,speakTimer=null,stopAt=0,ctx=null,wake=null,vi=0;
+
+function now(){
+  var p=new Intl.DateTimeFormat("fr-FR",{timeZone:TZ,hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false,weekday:"long",day:"numeric",month:"long",year:"numeric"}).formatToParts(new Date());
+  var o={};p.forEach(function(x){o[x.type]=x.value});
+  if(o.hour==="24")o.hour="00";
+  return o;
+}
+function renderAlarms(){
+  var h="";
+  alarms.forEach(function(a,i){
+    h+='<div class="row"><div><b>'+a.t.replace(":","h")+'</b><small>'+a.l+'</small></div><input type="checkbox" class="sw" data-i="'+i+'"'+(a.on?" checked":"")+' aria-label="Activer '+a.t+'"></div>';
+  });
+  $("alarms").innerHTML=h;
+  Array.prototype.forEach.call(document.querySelectorAll(".sw"),function(s){
+    s.onchange=function(){alarms[+s.dataset.i].on=s.checked;store.set("alarms",alarms)};
+  });
+}
+function showVerse(){
+  var v=VERSES[vi%VERSES.length];
+  $("verse").innerHTML="“"+v[0]+"”<span class=\"ref\">"+v[1]+"</span>";
+  return v;
+}
+function setStatus(){
+  var s=$("status");
+  if(armed){s.textContent="✅ Réveil actif — garde l’application ouverte, écran allumé.";s.className="status on";$("arm").textContent="🔔 Réveil activé";}
+  else{s.textContent="Appuie pour activer le son et la voix.";s.className="status"}
+}
+function tick(){
+  var n=now();
+  var hm=n.hour+":"+n.minute;
+  $("clock").textContent=n.hour+":"+n.minute+":"+n.second;
+  $("date").textContent=n.weekday+" "+n.day+" "+n.month+" "+n.year;
+  if(armed&&!ringing){
+    alarms.forEach(function(a){
+      var key=n.year+n.month+n.day+a.t;
+      if(a.on&&a.t===hm&&!fired[key]){fired[key]=1;startRing(hm)}
+    });
+  }
+  if(ringing&&Date.now()>stopAt)stopRing();
+}
+function beep(){
+  try{
+    if(!ctx)ctx=new (window.AudioContext||window.webkitAudioContext)();
+    if(ctx.state==="suspended")ctx.resume();
+    [0,.35,.7].forEach(function(d,k){
+      var o=ctx.createOscillator(),g=ctx.createGain();
+      o.type="sine";o.frequency.value=k===1?988:784;
+      g.gain.setValueAtTime(0,ctx.currentTime+d);
+      g.gain.linearRampToValueAtTime(.5,ctx.currentTime+d+.03);
+      g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+d+.3);
+      o.connect(g);g.connect(ctx.destination);
+      o.start(ctx.currentTime+d);o.stop(ctx.currentTime+d+.32);
+    });
+  }catch(e){}
+}
+function speak(txt){
+  try{
+    if(!("speechSynthesis" in window))return;
+    speechSynthesis.cancel();
+    var u=new SpeechSynthesisUtterance(txt);
+    u.lang="fr-FR";u.rate=.95;u.volume=1;
+    var vs=speechSynthesis.getVoices().filter(function(v){return v.lang&&v.lang.toLowerCase().indexOf("fr")===0});
+    if(vs.length)u.voice=vs[0];
+    speechSynthesis.speak(u);
+  }catch(e){}
+}
+function startRing(hm){
+  ringing=true;stopAt=Date.now()+5*60*1000;
+  var v=showVerse();vi++;
+  $("rtime").textContent=hm.replace(":","h");
+  $("rverse").innerHTML="“"+v[0]+"”<span class=\"ref\">"+v[1]+"</span>";
+  $("ring").className="show";
+  var cycle=function(){
+    beep();
+    setTimeout(function(){speak("Rencontre dynamique de prière, lève-toi et prie.")},1200);
+  };
+  cycle();
+  ringTimer=setInterval(cycle,12000);
+  try{if(navigator.vibrate)navigator.vibrate([400,200,400,200,400])}catch(e){}
+  try{if("Notification" in window&&Notification.permission==="granted")new Notification("🔥 Rencontre dynamique de prière",{body:"Lève-toi et prie ! "+hm.replace(":","h")})}catch(e){}
+}
+function stopRing(){
+  ringing=false;clearInterval(ringTimer);
+  try{speechSynthesis.cancel()}catch(e){}
+  $("ring").className="";
+}
+function keepAwake(){
+  try{
+    if(navigator.wakeLock){navigator.wakeLock.request("screen").then(function(w){wake=w}).catch(function(){})}
+  }catch(e){}
+}
+document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible"&&armed)keepAwake()});
+
+$("arm").onclick=function(){
+  armed=true;store.set("armed",true);
+  beep();speak("Réveil de prière activé.");
+  try{if("Notification" in window&&Notification.permission==="default")Notification.requestPermission()}catch(e){}
+  keepAwake();setStatus();
+};
+$("test").onclick=function(){startRing(now().hour+":"+now().minute)};
+$("stop").onclick=stopRing;
+$("snooze").onclick=function(){
+  stopRing();
+  var d=new Date(Date.now()+5*60*1000);
+  var p=new Intl.DateTimeFormat("fr-FR",{timeZone:TZ,hour:"2-digit",minute:"2-digit",hour12:false}).formatToParts(d);
+  var h=p.filter(function(x){return x.type==="hour"})[0].value,m=p.filter(function(x){return x.type==="minute"})[0].value;
+  if(h==="24")h="00";
+  alarms.push({t:h+":"+m,on:true,l:"Rappel"});
+  setTimeout(function(){alarms=alarms.filter(function(a){return a.l!=="Rappel"})},6*60*1000);
+};
+
+/* PWA */
+if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}
+var dp=null;
+window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();dp=e;$("install").style.display="block"});
+$("install").onclick=function(){if(dp){dp.prompt();dp=null;$("install").style.display="none"}};
+
+vi=Math.floor(Math.random()*VERSES.length);
+showVerse();renderAlarms();setStatus();tick();
+setInterval(tick,1000);
+if(armed)keepAwake();
+try{speechSynthesis.getVoices()}catch(e){}
+</script>
+</body>
+</html>
